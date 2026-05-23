@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ذاكر</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;
+  --soft:#f8f9ff;
+  --border:#e8eaf2;
+  --ink:#1c1c2e;
+  --muted:#9395a5;
+  --purple:#6c63ff;
+  --purple-light:#f0efff;
+  --green:#00c48c;
+  --green-light:#e6faf4;
+}
+body.dark{
+  --bg:#0f0f17;
+  --soft:#1a1a26;
+  --border:#2a2a3e;
+  --ink:#eeeef5;
+  --muted:#7779a0;
+  --purple:#8b84ff;
+  --purple-light:#1e1a3a;
+  --green:#00c48c;
+  --green-light:#0a2018;
+}
+body{background:var(--bg);font-family:'Cairo',sans-serif;color:var(--ink);min-height:100vh;transition:background .3s,color .3s;}
+
+header{
+  padding:24px 32px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.basmala{
+  font-size:.9rem;
+  color:var(--muted);
+  text-align:center;
+  padding:12px 32px 0;
+  font-weight:600;
+  letter-spacing:.5px;
+}
+.title-block h1{font-size:1.6rem;font-weight:900;letter-spacing:-.5px}
+.title-block p{margin-top:4px;font-size:.8rem;color:var(--muted)}
+
+.ring-wrap{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.ring-svg{transform:rotate(-90deg)}
+.ring-pct{font-size:1.3rem;font-weight:900;line-height:1;text-align:right}
+.ring-sub{font-size:.72rem;color:var(--muted);margin-top:2px;text-align:right}
+
+.body{padding:20px 32px 100px;}
+
+.day-card{
+  background:var(--soft);border:1px solid var(--border);border-radius:18px;
+  margin-bottom:14px;padding:18px 20px;transition:border-color .2s;
+}
+.day-card:hover{border-color:#d0d1f0}
+.day-card.all-done{background:var(--green-light);border-color:#b0edd9}
+
+.card-top{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;}
+.day-label{font-size:.7rem;font-weight:700;letter-spacing:2px;color:var(--muted);white-space:nowrap}
+.subject-name{font-size:1.05rem;font-weight:700}
+.day-card.all-done .subject-name{color:var(--green)}
+
+.tasks-row{display:flex;gap:10px;}
+.task-item{
+  flex:1;background:#fff;border:1px solid var(--border);border-radius:12px;
+  padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;
+  transition:border-color .2s;
+}
+.day-card.all-done .task-item{background:var(--green-light)}
+.task-item:hover{border-color:#d0d1f0}
+.task-label{font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:.3px}
+
+.sq-btn{
+  width:34px;height:34px;border-radius:8px;
+  border:2px solid var(--border);background:var(--soft);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;font-size:16px;color:transparent;
+}
+.sq-btn:hover{border-color:var(--purple);background:var(--purple-light)}
+.sq-btn.done{background:var(--green);border-color:var(--green);color:#fff}
+
+/* toast */
+.toast{
+  position:fixed;
+  bottom:80px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--ink);
+  color:#fff;
+  padding:13px 24px;
+  border-radius:16px;
+  font-size:.9rem;
+  font-weight:600;
+  white-space:nowrap;
+  opacity:0;
+  transition:opacity .3s ease, transform .3s ease;
+  z-index:300;
+  pointer-events:none;
+  max-width:90vw;
+  text-align:center;
+  white-space:normal;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.bottom-bar{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(255,255,255,.93);backdrop-filter:blur(12px);
+  border-top:1px solid var(--border);padding:12px 32px;
+  display:flex;align-items:center;justify-content:space-between;z-index:50;
+}
+.legend{display:flex;gap:18px}
+.leg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:500}
+.leg-sq{width:15px;height:15px;border-radius:4px;border:2px solid var(--border)}
+.leg-sq.g{background:var(--green);border-color:var(--green)}
+
+.icon-btn{
+  width:34px;height:34px;border-radius:10px;border:1.5px solid var(--border);
+  background:var(--soft);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:all .15s;
+}
+.icon-btn:hover{border-color:var(--purple);color:var(--purple);background:var(--purple-light)}
+.icon-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(28,28,46,.45);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:22px;width:400px;max-width:95vw;padding:26px;box-shadow:0 20px 60px rgba(28,28,46,.15)}
+.modal h2{font-size:1rem;font-weight:800;margin-bottom:4px}
+.modal p{font-size:.75rem;color:var(--muted);margin-bottom:18px}
+
+.sort-row{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  background:var(--soft);border:1px solid var(--border);border-radius:12px;
+  margin-bottom:8px;cursor:grab;user-select:none;transition:background .15s,border-color .15s;
+}
+.sort-row.dragging{opacity:.3;border:2px dashed var(--purple)}
+.sort-row.drag-over{background:var(--purple-light);border-color:var(--purple)}
+.sort-handle{color:#ccc;font-size:15px;flex-shrink:0}
+.sort-row:hover .sort-handle{color:var(--muted)}
+.sort-num{width:24px;height:24px;border-radius:6px;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:800;color:var(--muted);flex-shrink:0}
+.sort-name{font-size:.92rem;font-weight:700;flex:1}
+.sort-dayname{font-size:.68rem;color:var(--muted);white-space:nowrap}
+
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.mbtn-cancel{background:var(--soft);border:1.5px solid var(--border);border-radius:10px;padding:8px 16px;font-family:'Cairo',sans-serif;font-size:.85rem;font-weight:600;color:var(--muted);cursor:pointer}
+.mbtn-save{background:var(--purple);color:#fff;border:none;border-radius:10px;padding:8px 20px;font-family:'Cairo',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer}
+.mbtn-save:hover{opacity:.85}
+
+/* editable title */
+.title-edit{
+  border:none;background:transparent;
+  font-family:'Cairo',sans-serif;font-size:1.6rem;font-weight:900;
+  color:var(--ink);letter-spacing:-.5px;
+  outline:none;width:100%;
+  border-bottom:2px solid var(--purple);
+  padding-bottom:2px;
+}
+
+/* alarm badge on card */
+.alarm-badge{
+  font-size:.68rem;font-weight:700;color:var(--purple);
+  background:var(--purple-light);border-radius:6px;
+  padding:2px 8px;margin-right:auto;
+}
+</style>
+</head>
+<body>
+
+<div class="basmala">بسم الله الرحمن الرحيم<br><span style="font-size:.8rem;font-weight:500;color:var(--muted)">استعن بالله ولا تعجز</span></div>
+
+<header>
+  <div class="title-block">
+    <h1 id="page-title" title="اضغط لتعديل العنوان" style="cursor:pointer">جدول الماسكلو</h1>
+
+  </div>
+  <div class="ring-wrap">
+    <svg class="ring-svg" width="56" height="56" viewBox="0 0 56 56">
+      <circle cx="28" cy="28" r="22" fill="none" stroke="#e8eaf2" stroke-width="5"/>
+      <circle id="ring-arc" cx="28" cy="28" r="22" fill="none" stroke="#00c48c"
+        stroke-width="5" stroke-linecap="round"
+        stroke-dasharray="138.23" stroke-dashoffset="138.23"
+        style="transition:stroke-dashoffset .5s ease"/>
+    </svg>
+    <div>
+      <div class="ring-pct" id="ring-pct">0%</div>
+      <div class="ring-sub" id="ring-sub">0 / 24</div>
+    </div>
+  </div>
+</header>
+
+<div class="body" id="cards"></div>
+
+<div class="toast" id="toast"></div>
+
+
+<div class="bottom-bar">
+  <div class="legend">
+    <div class="leg"><div class="leg-sq g"></div>تمت</div>
+    <div class="leg"><div class="leg-sq"></div>لسه</div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="icon-btn" id="alarm-btn" title="ضبط المنبهات">
+      <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="13" r="7"/><polyline points="12 10 12 13 14 13"/><line x1="7" y1="2" x2="3" y2="6"/><line x1="17" y1="2" x2="21" y2="6"/></svg>
+    </button>
+    <button class="icon-btn" id="theme-toggle" title="تغيير الوضع">
+      <svg id="theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button class="icon-btn" id="open-modal" title="تعديل ترتيب المواد">
+      <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- alarm modal -->
+<div class="overlay" id="alarm-overlay">
+  <div class="modal">
+    <h2>ضبط المنبهات</h2>
+    <p style="font-size:.75rem;color:var(--muted);margin-bottom:18px">حدد وقت تذكير لكل مادة</p>
+    <div id="alarm-rows"></div>
+    <div class="modal-btns">
+      <button class="mbtn-cancel" id="alarm-cancel">إلغاء</button>
+      <button class="mbtn-save" id="alarm-save">حفظ المنبهات</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2>ترتيب المواد</h2>
+    <p>اسحب لتغيير الترتيب</p>
+    <div id="sort-rows"></div>
+    <div class="modal-btns">
+      <button class="mbtn-cancel" id="btn-cancel">إلغاء</button>
+      <button class="mbtn-save" id="btn-save">حفظ الترتيب</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS_AR=['','','','','','','',''];
+const TASKS=['مذاكرة','حفظ وفهم','حل'];
+const DEFAULT=['هستو','بايو','فسيو','اناتومي','ميكرو','بارا','باثو','فارما'];
+
+const MOTIVATIONS = [
+  'أنت قادر وربنا معاك 💪',
+  'كل خطوة بتقربك من النجاح، استمر!',
+  'الدكتور اللي جواك بيتشكّل دلوقتي 🩺',
+  'صح! كده كده هتعدي، بس كده بتعدي بفخر',
+  'ربنا يوفقك ويسهّل عليك 🤍',
+  'شايف البروجرس؟ ده شغلك إنت!',
+  'واحدة واحدة وهتخلص كل حاجة',
+  'الفاينل مش هيعرف يوقفك 🔥',
+  'كمّل، إنت أقرب مما بتفكر!',
+  'كل علامة صح دي خطوة للأمام، برافو عليك'
+];
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function load(){
+  try{const s=localStorage.getItem('masculo_v7');if(s)return JSON.parse(s);}catch(e){}
+  return{order:DEFAULT.slice(),names:Object.fromEntries(DEFAULT.map(k=>[k,k])),checks:Object.fromEntries(DEFAULT.map(k=>[k,[false,false,false]]))};
+}
+function save(st){try{localStorage.setItem('masculo_v7',JSON.stringify(st))}catch(e){}}
+
+let state=load();
+state.order.forEach(k=>{
+  if(!state.checks[k])state.checks[k]=[false,false,false];
+  if(!state.names[k])state.names[k]=k;
+});
+
+function updateProgress(){
+  const total=state.order.length*3;let done=0;
+  state.order.forEach(k=>state.checks[k].forEach(v=>{if(v)done++}));
+  const pct=Math.round(done/total*100);
+  const circ=2*Math.PI*22;
+  document.getElementById('ring-arc').style.strokeDashoffset=circ-(circ*pct/100);
+  document.getElementById('ring-pct').textContent=pct+'%';
+  document.getElementById('ring-sub').textContent=done+' / '+total;
+}
+
+function render(){
+  const cont=document.getElementById('cards');cont.innerHTML='';
+  state.order.forEach((key,i)=>{
+    const checks=state.checks[key];
+    const allDone=checks.every(Boolean);
+    const card=document.createElement('div');
+    card.className='day-card'+(allDone?' all-done':'');
+
+    const top=document.createElement('div');
+    top.className='card-top';
+    const alarmBadge = alarms[key] ? `<span class="alarm-badge">⏰ ${alarms[key]}</span>` : '';
+    top.innerHTML=`<span class="day-label">${DAYS_AR[i]}</span><span class="subject-name">${state.names[key]}</span>${alarmBadge}`;
+    card.appendChild(top);
+
+    const row=document.createElement('div');
+    row.className='tasks-row';
+
+    TASKS.forEach((t,ti)=>{
+      const item=document.createElement('div');
+      item.className='task-item';
+      const lbl=document.createElement('div');
+      lbl.className='task-label';lbl.textContent=t;
+      const btn=document.createElement('button');
+      btn.className='sq-btn'+(checks[ti]?' done':'');
+      btn.textContent=checks[ti]?'✓':'';
+      btn.addEventListener('click',()=>{
+        const wasUnchecked = !state.checks[key][ti];
+        state.checks[key][ti]=!state.checks[key][ti];
+        save(state);
+        render();
+        if(wasUnchecked){
+          const msg = MOTIVATIONS[Math.floor(Math.random()*MOTIVATIONS.length)];
+          showToast(msg);
+        }
+      });
+      item.appendChild(lbl);item.appendChild(btn);
+      row.appendChild(item);
+    });
+
+    card.appendChild(row);
+    cont.appendChild(card);
+  });
+  updateProgress();
+}
+
+let tempOrder=[];let dragSrc=null;
+
+document.getElementById('open-modal').addEventListener('click',()=>{
+  tempOrder=state.order.slice();
+  renderSortRows();
+  document.getElementById('overlay').classList.add('open');
+});
+
+function renderSortRows(){
+  const cont=document.getElementById('sort-rows');cont.innerHTML='';
+  tempOrder.forEach((key,i)=>{
+    const row=document.createElement('div');
+    row.className='sort-row';row.draggable=true;row.dataset.key=key;
+    row.innerHTML=`<span class="sort-handle">⠿⠿</span><div class="sort-num">${i+1}</div><div class="sort-name">${state.names[key]}</div><div class="sort-dayname">${DAYS_AR[i]}</div>`;
+    row.addEventListener('dragstart',e=>{dragSrc=key;setTimeout(()=>row.classList.add('dragging'),0);e.dataTransfer.effectAllowed='move';});
+    row.addEventListener('dragend',()=>{row.classList.remove('dragging');document.querySelectorAll('.sort-row').forEach(r=>r.classList.remove('drag-over'));});
+    row.addEventListener('dragover',e=>{e.preventDefault();if(dragSrc!==key)row.classList.add('drag-over');});
+    row.addEventListener('dragleave',()=>row.classList.remove('drag-over'));
+    row.addEventListener('drop',e=>{
+      e.preventDefault();row.classList.remove('drag-over');
+      if(dragSrc&&dragSrc!==key){
+        const fi=tempOrder.indexOf(dragSrc);const ti=tempOrder.indexOf(key);
+        tempOrder.splice(fi,1);tempOrder.splice(ti,0,dragSrc);
+        renderSortRows();
+      }
+    });
+    cont.appendChild(row);
+  });
+}
+
+document.getElementById('btn-cancel').addEventListener('click',()=>document.getElementById('overlay').classList.remove('open'));
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target===document.getElementById('overlay'))document.getElementById('overlay').classList.remove('open');});
+document.getElementById('btn-save').addEventListener('click',()=>{
+  state.order=tempOrder.slice();save(state);
+  document.getElementById('overlay').classList.remove('open');render();
+});
+
+// ===== EDITABLE TITLE =====
+const titleEl = document.getElementById('page-title');
+const savedTitle = localStorage.getItem('masculo_title');
+if(savedTitle) titleEl.textContent = savedTitle;
+
+titleEl.addEventListener('click', () => {
+  const input = document.createElement('input');
+  input.className = 'title-edit';
+  input.value = titleEl.textContent;
+  titleEl.replaceWith(input);
+  input.focus(); input.select();
+  function saveTitle(){
+    const val = input.value.trim() || 'جدول الماسكلو';
+    localStorage.setItem('masculo_title', val);
+    const newH1 = document.createElement('h1');
+    newH1.id = 'page-title';
+    newH1.title = 'اضغط لتعديل العنوان';
+    newH1.style.cursor = 'pointer';
+    newH1.textContent = val;
+    input.replaceWith(newH1);
+    newH1.addEventListener('click', arguments.callee);
+    document.title = val + ' - ذاكر';
+  }
+  input.addEventListener('blur', saveTitle);
+  input.addEventListener('keydown', e => { if(e.key==='Enter') input.blur(); });
+});
+
+// ===== ALARMS =====
+let alarms = {};
+try { alarms = JSON.parse(localStorage.getItem('masculo_alarms')||'{}'); } catch(e){}
+let tempAlarms = {};
+
+function scheduleAlarms(){
+  // cancel old
+  if(window._alarmTimers) window._alarmTimers.forEach(t=>clearTimeout(t));
+  window._alarmTimers = [];
+  state.order.forEach(key=>{
+    const t = alarms[key];
+    if(!t) return;
+    const [h,m] = t.split(':').map(Number);
+    const now = new Date();
+    const target = new Date();
+    target.setHours(h,m,0,0);
+    if(target <= now) target.setDate(target.getDate()+1);
+    const diff = target - now;
+    const timer = setTimeout(()=>{
+      if(Notification.permission==='granted'){
+        new Notification('ذاكر 📚', {body: 'وقت مذاكرة ' + state.names[key] + '!', icon:''});
+      }
+    }, diff);
+    window._alarmTimers.push(timer);
+  });
+}
+
+document.getElementById('alarm-btn').addEventListener('click', ()=>{
+  if(Notification.permission === 'default'){
+    Notification.requestPermission().then(p => {
+      if(p==='granted') openAlarmModal();
+    });
+  } else {
+    openAlarmModal();
+  }
+});
+
+function openAlarmModal(){
+  tempAlarms = Object.assign({}, alarms);
+  const cont = document.getElementById('alarm-rows');
+  cont.innerHTML = '';
+  state.order.forEach((key,i)=>{
+    const row = document.createElement('div');
+    row.className = 'edit-row';
+    const num = document.createElement('div');
+    num.className = 'edit-num';
+    num.textContent = i+1;
+    const name = document.createElement('div');
+    name.style.cssText = 'flex:1;font-size:.9rem;font-weight:700;';
+    name.textContent = state.names[key];
+    const inp = document.createElement('input');
+    inp.type = 'time';
+    inp.value = tempAlarms[key] || '';
+    inp.dataset.key = key;
+    inp.style.cssText = 'border:1.5px solid var(--border);border-radius:10px;padding:7px 10px;font-family:Cairo,sans-serif;font-size:.85rem;background:var(--soft);color:var(--ink);outline:none;width:110px;';
+    inp.addEventListener('change', ()=>{ tempAlarms[key] = inp.value; });
+    row.appendChild(num); row.appendChild(name); row.appendChild(inp);
+    cont.appendChild(row);
+  });
+  document.getElementById('alarm-overlay').classList.add('open');
+}
+
+document.getElementById('alarm-cancel').addEventListener('click',()=>document.getElementById('alarm-overlay').classList.remove('open'));
+document.getElementById('alarm-overlay').addEventListener('click',e=>{ if(e.target===document.getElementById('alarm-overlay')) document.getElementById('alarm-overlay').classList.remove('open'); });
+document.getElementById('alarm-save').addEventListener('click',()=>{
+  alarms = Object.assign({}, tempAlarms);
+  localStorage.setItem('masculo_alarms', JSON.stringify(alarms));
+  scheduleAlarms();
+  document.getElementById('alarm-overlay').classList.remove('open');
+  render();
+});
+
+scheduleAlarms();
+
+// ===== THEME =====
+const savedTheme = localStorage.getItem('masculo_theme');
+if(savedTheme==='dark') document.body.classList.add('dark');
+function updateThemeIcon(){
+  const dark = document.body.classList.contains('dark');
+  document.getElementById('theme-icon').innerHTML = dark
+    ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+}
+updateThemeIcon();
+document.getElementById('theme-toggle').addEventListener('click',()=>{
+  document.body.classList.toggle('dark');
+  localStorage.setItem('masculo_theme', document.body.classList.contains('dark')?'dark':'light');
+  updateThemeIcon();
+});
+
+render();
+</script>
+</body>
+</html>
