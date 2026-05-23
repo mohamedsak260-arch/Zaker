@@ -1,0 +1,23 @@
+{
+  "name": "ذاكر",
+  "short_name": "ذاكر",
+  "description": "جدول مذاكرة الماسكلو",
+  "start_url": "/Zaker/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6c63ff",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192x192/6c63ff/ffffff?text=ذ",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512x512/6c63ff/ffffff?text=ذ",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
